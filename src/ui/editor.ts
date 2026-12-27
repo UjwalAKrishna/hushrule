@@ -719,11 +719,11 @@ async function start(): Promise<void> {
   tab = TABS.find((name) => name === wanted) ?? "rules";
   await chrome.storage.session.remove("tab");
   await load();
-  await refreshLog();
   for (const name of TABS) {
     byId(`tab-${name}`).onclick = () => openTab(name);
   }
   byId("new-profile").onclick = addProfile;
+  await refreshLog();
   chrome.storage.session.onChanged.addListener((changes) => {
     if (changes.log) {
       void refreshLog();
