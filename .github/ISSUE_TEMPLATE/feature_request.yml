@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a change to hushrule
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        hushrule has a deliberately narrow scope, described in SPEC.md. Accounts, sync and anything that contacts a server will not be added.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
