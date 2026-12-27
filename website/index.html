@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hushrule: request rules from an extension with no network access of its own</title>
+<meta name="description" content="Header, redirect, block, delay and mock rules for Chrome, Edge and Firefox. No account, no server, connect-src 'none' and builds you can reproduce.">
+<link rel="canonical" href="https://hushrule.pages.dev/">
+<meta name="theme-color" content="#0b0a12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f5fc" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="hushrule: request rules, no server behind them">
+<meta property="og:description" content="Headers, redirects, blocks, delays and mocks for Chrome, Edge and Firefox. Its own pages run under connect-src 'none'.">
+<meta property="og:url" content="https://hushrule.pages.dev/">
+<meta property="og:image" content="https://hushrule.pages.dev/og-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The hushrule editor with a header, a redirect and a block rule">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="hushrule: request rules, no server behind them">
+<meta name="twitter:description" content="Headers, redirects, blocks, delays and mocks for Chrome, Edge and Firefox. Its own pages run under connect-src 'none'.">
+<meta name="twitter:image" content="https://hushrule.pages.dev/og-preview.png">
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "hushrule",
+  "description": "Browser extension for header, redirect, block, delay and mock rules whose own pages have no network access.",
+  "url": "https://hushrule.pages.dev/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Chrome, Edge, Firefox",
+  "softwareVersion": "1.0.0",
+  "license": "https://opensource.org/license/mit",
+  "author": { "@type": "Person", "name": "Ujwal A Krishna" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"><i></i><i></i></div>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="logo.svg?v=1" alt="" width="32" height="32">hushrule</a>
+    <nav aria-label="Primary">
+      <a href="#proof">The claim</a>
+      <a href="#rules">Rules</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/UjwalAKrishna/hushrule">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h1 id="hero-title">Request rules with <span class="grad">no server behind them</span></h1>
+      <p class="lede">hushrule changes headers and redirects, blocks, delays or mocks requests in Chrome, Edge and Firefox. There is no account, and the browser refuses network calls from its own pages.</p>
+      <div class="pill">
+        <pre><code id="hero-command">git clone https://github.com/UjwalAKrishna/hushrule
+cd hushrule &amp;&amp; npm ci &amp;&amp; npm run build</code></pre>
+        <button type="button" class="copy" data-copy="hero-command" aria-label="Copy the build commands">Copy</button>
+      </div>
+      <p class="note">Then load <code>dist/chrome</code> as an unpacked extension, or <a href="#install">take a release zip</a>.</p>
+      <p class="actions">
+        <a class="button primary" href="https://github.com/UjwalAKrishna/hushrule">View on GitHub</a>
+        <a class="button" href="#demo">Watch the demo</a>
+      </p>
+    </div>
+
+    <figure class="gate" id="gate">
+      <div class="gate-inner" role="img" aria-label="Three requests leave a page. One gets a header, one is redirected to localhost and one is blocked. A fourth line, from hushrule to a vendor server, is refused by the browser.">
+        <div class="ends" aria-hidden="true"><span>your page</span><span>rules</span><span>network</span></div>
+        <div class="lane pass" aria-hidden="true"><i class="track"></i><b class="packet">/cart</b><em class="stamp">+ Authorization</em><span class="end">api.shop.test</span></div>
+        <div class="lane turn" aria-hidden="true"><i class="track"></i><b class="packet">/app.js</b><em class="stamp">redirect</em><span class="end">localhost:3000</span></div>
+        <div class="lane stop" aria-hidden="true"><i class="track"></i><b class="packet">/collect</b><em class="stamp">blocked</em><span class="end">stats.test</span></div>
+        <div class="lane home" aria-hidden="true"><i class="track"></i><b class="packet">hushrule</b><em class="stamp">connect-src 'none'</em><span class="end">any server</span></div>
+        <div class="post" aria-hidden="true"></div>
+      </div>
+      <figcaption>Illustration. The first three lanes are rules you write. The last is hushrule's own policy.</figcaption>
+    </figure>
+  </section>
+
+  <section id="proof" class="wrap section" aria-labelledby="proof-title">
+    <div class="head" data-reveal>
+      <h2 id="proof-title">What “cannot phone home” means here</h2>
+      <p>A rules extension needs access to every site you visit, so it should be easy to see where that access ends. This is the exact claim, with its limits.</p>
+    </div>
+    <div class="claims">
+      <article class="card yes" data-reveal>
+        <h3>Enforced by the browser</h3>
+        <ul>
+          <li><code>connect-src 'none'</code> in the manifest: fetch, XMLHttpRequest, WebSocket, EventSource and beacons fail in hushrule's pages and background worker.</li>
+          <li>Scripts, styles and images load from the package only. No remote code.</li>
+          <li>No code runs inside pages until you turn on page access for delay and mock rules.</li>
+        </ul>
+      </article>
+      <article class="card yes" data-reveal>
+        <h3>Checked in every build</h3>
+        <ul>
+          <li>The build fails if a permission or the policy changes, or if network or navigation calls appear in the extension's code.</li>
+          <li>A test tries to send data from the worker, the popup and the editor, and a local server confirms that nothing arrives.</li>
+          <li>Linux, Windows and macOS must produce the same bytes. Releases list the SHA-256.</li>
+        </ul>
+      </article>
+      <article class="card no" data-reveal>
+        <h3>Not guaranteed by any of this</h3>
+        <ul>
+          <li>The policy does not cover opening a tab, or a redirect or header rule that moves a page's own request. The source does neither by itself, but the browser would allow it.</li>
+          <li>With page access on, the wrapper runs in the page, outside this policy. It starts no requests itself.</li>
+          <li>An update can change the policy, and a store may repackage the zip. Compare hashes, or build it yourself.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="rules" class="wrap section" aria-labelledby="rules-title">
+    <div class="head" data-reveal>
+      <h2 id="rules-title">Five kinds of rule</h2>
+      <p>Each can be limited to the sites you name. The first match in the list wins.</p>
+    </div>
+    <div class="bento">
+      <article class="card wide" data-reveal>
+        <h3>Headers</h3>
+        <p>Set, append or remove request and response headers.</p>
+        <pre tabindex="0"><code>set    request   Authorization: Bearer dev-7f3a
+set    response  Access-Control-Allow-Origin: *</code></pre>
+      </article>
+      <article class="card" data-reveal>
+        <h3>Block</h3>
+        <p>The request is cancelled in the browser. The log confirms it.</p>
+      </article>
+      <article class="card" data-reveal>
+        <h3>Delay</h3>
+        <p>Hold a page's fetch and XHR calls for up to 60 seconds to see loading states.</p>
+      </article>
+      <article class="card wide" data-reveal>
+        <h3>Redirect</h3>
+        <p>To a fixed URL, or with captures from a regular expression.</p>
+        <pre tabindex="0"><code>^https://cdn\.shop\.test/(.*)$
+http://localhost:3000/\1</code></pre>
+      </article>
+      <article class="card wide" data-reveal>
+        <h3>Mock</h3>
+        <p>Answer fetch and XHR calls with your own status and body. The server is not contacted, and no debugger banner appears.</p>
+        <pre tabindex="0"><code>503 application/json
+{"error":"maintenance"}</code></pre>
+      </article>
+      <article class="card" data-reveal>
+        <h3>Profiles and files</h3>
+        <p>Switch whole sets of rules. Export to JSON, and import ModHeader and Requestly exports. Whatever cannot be carried over is listed.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="try-title">
+    <div class="head" data-reveal>
+      <h2 id="try-title">Try a URL filter</h2>
+      <p>This box runs the matcher from the extension, in this page. Matching URLs light up.</p>
+    </div>
+    <div class="card try" data-reveal>
+      <label for="filter">URL filter</label>
+      <input id="filter" value="||shop.test/api/" spellcheck="false" autocomplete="off">
+      <p class="hints"><button type="button" data-filter="||shop.test/api/">||shop.test/api/</button><button type="button" data-filter=".js|">.js|</button><button type="button" data-filter="|https://*/v1^">|https://*/v1^</button><button type="button" data-filter="utm_">utm_</button></p>
+      <ul id="urls" aria-live="polite">
+        <li><code>https://shop.test/api/cart</code></li>
+        <li><code>https://eu.shop.test/api/v1/cart</code></li>
+        <li><code>https://myshop.test/api/cart</code></li>
+        <li><code>https://cdn.test/app.js</code></li>
+        <li><code>https://cdn.test/app.js?v=2</code></li>
+        <li><code>https://news.test/?utm_source=mail</code></li>
+      </ul>
+      <p class="small"><code>||</code> starts at a host or its subdomains, <code>*</code> is any text, <code>^</code> a separator, <code>|</code> the start or end.</p>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="how-title">
+    <div class="head" data-reveal>
+      <h2 id="how-title">From install to first rule</h2>
+    </div>
+    <ol class="steps" data-reveal>
+      <li><h3>Load it</h3><p>Unzip a release or build it, then load the folder as an unpacked extension.</p></li>
+      <li><h3>Add a rule</h3><p>Open the popup, choose Edit rules and pick an action. The badge shows how many rules are in force.</p></li>
+      <li><h3>Reload the page</h3><p>The log names the rule, the request and the page it came from.</p></li>
+    </ol>
+  </section>
+
+  <section id="demo" class="wrap section" aria-labelledby="demo-title">
+    <div class="head" data-reveal>
+      <h2 id="demo-title">See it work</h2>
+      <p>A recording of the real extension next to a local test shop. No sound.</p>
+    </div>
+    <div class="video" data-reveal>
+      <video controls muted playsinline preload="metadata" poster="poster.jpg?v=1" width="1920" height="1080">
+        <source src="demo.mp4?v=1" type="video/mp4">
+        <p>Your browser cannot play this video. <a href="demo.mp4?v=1">Download the demo (MP4)</a>.</p>
+      </video>
+    </div>
+  </section>
+
+  <section id="install" class="wrap section" aria-labelledby="install-title">
+    <div class="head" data-reveal>
+      <h2 id="install-title">Install</h2>
+      <p>There are no store listings yet, so it is loaded by hand.</p>
+    </div>
+    <div class="card tabs" data-tabs data-reveal>
+      <div class="panel" id="panel-chrome">
+        <h3>Chrome and Edge</h3>
+        <ol>
+          <li>Download <code>hushrule-1.0.0-chrome.zip</code> from <a href="https://github.com/UjwalAKrishna/hushrule/releases">Releases</a> and unzip it into a folder you will keep.</li>
+          <li>Open <code>chrome://extensions</code> or <code>edge://extensions</code> and turn on Developer mode.</li>
+          <li>Choose Load unpacked and select the folder.</li>
+        </ol>
+      </div>
+      <div class="panel" id="panel-firefox">
+        <h3>Firefox 140 or later</h3>
+        <ol>
+          <li>Download <code>hushrule-1.0.0-firefox.zip</code> from <a href="https://github.com/UjwalAKrishna/hushrule/releases">Releases</a>.</li>
+          <li>Open <code>about:debugging#/runtime/this-firefox</code> and choose Load Temporary Add-on.</li>
+          <li>Select the zip. Firefox removes it when it closes, because the add-on is not signed by Mozilla yet.</li>
+        </ol>
+      </div>
+      <div class="panel" id="panel-source">
+        <h3>Build and compare</h3>
+        <p>Needs Node.js 22.18 or later. The last command prints the hashes to compare with the release.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-source">git clone --branch v1.0.0 https://github.com/UjwalAKrishna/hushrule
+cd hushrule
+npm ci
+npm run build</code></pre>
+          <button type="button" class="copy" data-copy="snippet-source" aria-label="Copy the build commands">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap section narrow" aria-labelledby="faq-title">
+    <div class="head" data-reveal>
+      <h2 id="faq-title">Questions</h2>
+    </div>
+    <div class="faq" data-reveal>
+      <details><summary>Why does it ask for access to all sites?</summary><p>Rules can target any site, and browsers only let an extension redirect requests or change headers where it has host access. You can narrow this in the browser's own extension settings; rules then work only on the sites you allow.</p></details>
+      <details><summary>Where are my rules stored?</summary><p>In the extension's local storage on your device. The request log is kept in memory and is gone when the browser closes. You can switch it off.</p></details>
+      <details><summary>What is page access?</summary><p>Browsers have no network rule for delays or response bodies. For those two, hushrule wraps <code>fetch</code> and <code>XMLHttpRequest</code> inside the pages your rules name. That needs the optional <code>scripting</code> permission, which stays off until you turn it on.</p></details>
+      <details><summary>Can it mock an HTML page or an image?</summary><p>No. Mocks and delays apply to <code>fetch</code> and asynchronous <code>XMLHttpRequest</code> calls that a page makes. Headers, redirects and blocks apply to every request type.</p></details>
+      <details><summary>Does the log prove that a header was changed?</summary><p>No. Browsers do not report that back to an installed extension. Blocks, redirects, delays and mocks are logged as confirmed, header rules as matched.</p></details>
+      <details><summary>Can I sync profiles between machines?</summary><p>Not through hushrule. Export a JSON file and import it on the other machine.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="cta-title">
+    <div class="card cta" data-reveal>
+      <h2 id="cta-title">Read it, build it, load it.</h2>
+      <p>MIT licensed, with no runtime dependencies.</p>
+      <p class="actions">
+        <a class="button primary" href="https://github.com/UjwalAKrishna/hushrule">Get the source</a>
+        <a class="button" href="https://github.com/UjwalAKrishna/hushrule/issues">Report an issue</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap bar">
+    <p>hushrule is released under the <a href="https://github.com/UjwalAKrishna/hushrule/blob/main/LICENSE">MIT licence</a>.</p>
+    <ul>
+      <li><a href="https://github.com/UjwalAKrishna/hushrule">GitHub</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/hushrule/releases">Releases</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/hushrule/issues">Issues</a></li>
+    </ul>
+  </div>
+</footer>
+<p id="status" class="visually-hidden" role="status"></p>
+</body>
+</html>
