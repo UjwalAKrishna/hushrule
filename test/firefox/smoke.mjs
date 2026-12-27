@@ -1,5 +1,6 @@
 // Installs the built Firefox add-on through geckodriver and checks that rules work there.
-// Needs Firefox and geckodriver; GECKODRIVER names the program if it is not on the PATH.
+// Needs Firefox and geckodriver. GECKODRIVER and FIREFOX name the programs if they are not
+// where the system looks for them.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
@@ -29,14 +30,18 @@ await new Promise((resolve) => server.listen(PORT, "127.0.0.1", resolve));
 
 const driver = spawn(
   process.env.GECKODRIVER ?? "geckodriver",
-  ["--port", String(DRIVER_PORT)],
+  // System access is what lets the driver open the add-on's own pages.
+  ["--port", String(DRIVER_PORT), "--allow-system-access"],
   { stdio: ["ignore", "ignore", "inherit"] },
 );
 
 async function call(method, path, body) {
   const response = await fetch(`http://127.0.0.1:${DRIVER_PORT}${path}`, {
     method,
-    ...(body && { body: JSON.stringify(body) }),
+    ...(body && {
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }),
   });
   const { value } = await response.json();
   if (!response.ok) {
@@ -112,6 +117,7 @@ try {
     capabilities: {
       alwaysMatch: {
         "moz:firefoxOptions": {
+          ...(process.env.FIREFOX && { binary: process.env.FIREFOX }),
           args: ["-headless"],
           prefs: {
             "network.dns.localDomains": "app.test,api.test",
@@ -146,6 +152,12 @@ try {
     );
   };
   const text = () => run("return document.body.innerText");
+  const openEditor = async () => {
+    await go(EDITOR);
+    await until("the editor", () =>
+      run("return document.getElementById('panel').childElementCount > 0"),
+    );
+  };
 
   const archive = (await readdir("dist")).find((name) =>
     name.endsWith("-firefox.zip"),
@@ -156,7 +168,7 @@ try {
     temporary: true,
   });
 
-  await go(EDITOR);
+  await openEditor();
   await click("//button[@id='tab-transfer']");
   await run(
     "document.querySelector('textarea').value = arguments[0]",
@@ -189,7 +201,7 @@ try {
   assert.equal((await fetchStatus(`${API}/old/x`))[1], `${API}/new/x`);
   console.log("ok: redirect with a capture");
 
-  await go(EDITOR);
+  await openEditor();
   await click("//button[@id='tab-log']");
   const log = await until("log entries", async () => {
     const content = await text();
@@ -213,9 +225,9 @@ try {
   assert.equal(seen.length, count);
   console.log("ok: page access and mock");
 
-  await go(EDITOR);
+  await openEditor();
   const leaked = await runAsync(
-    "const [url, done] = arguments; window.wrappedJSObject.fetch(url).then(() => done('sent'), () => done('refused'));",
+    "const [url, done] = arguments; window.fetch(url).then(() => done('sent'), () => done('refused'));",
     `${API}/leak`,
   );
   assert.equal(leaked, "refused");
