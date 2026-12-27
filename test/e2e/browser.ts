@@ -27,7 +27,11 @@ const batchWritten = () => new Promise((resolve) => setTimeout(resolve, 300));
 
 /** Starts Chromium with the built extension. `*.test` hosts resolve to this machine. */
 export async function launch(
-  options: { extraPermissions?: string[]; folder?: string } = {},
+  options: {
+    extraPermissions?: string[];
+    folder?: string;
+    scale?: number;
+  } = {},
 ): Promise<Harness> {
   const folder = options.folder ?? (await mkdtemp(join(tmpdir(), "hushrule-")));
   let extension = built;
@@ -44,6 +48,7 @@ export async function launch(
     {
       channel: "chromium",
       headless: true,
+      deviceScaleFactor: options.scale ?? 1,
       args: [
         `--disable-extensions-except=${extension}`,
         `--load-extension=${extension}`,
