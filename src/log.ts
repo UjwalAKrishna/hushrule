@@ -9,11 +9,7 @@ import { isPageAction, type LogEntry, type Rule } from "./model.ts";
 export const LOG_LIMIT = 300;
 
 /** Errors that browsers report when an extension rule blocked the request. */
-const BLOCK_ERRORS = new Set([
-  "net::ERR_BLOCKED_BY_CLIENT",
-  "NS_ERROR_ABORT",
-  "NS_ERROR_BLOCKED_BY_POLICY",
-]);
+const BLOCK_ERRORS = new Set(["net::ERR_BLOCKED_BY_CLIENT", "NS_ERROR_ABORT"]);
 
 export type NetworkEvent =
   | { kind: "sent" }
