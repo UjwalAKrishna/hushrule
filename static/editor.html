@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>hushrule: rules</title>
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="ui/editor.js"></script>
+</head>
+<body class="editor">
+<header class="bar top">
+  <img src="icons/logo.svg" alt="" width="26" height="26">
+  <h1>hushrule</h1>
+  <span id="count" class="muted" role="status"></span>
+  <span class="grow"></span>
+  <span id="power"></span>
+</header>
+<div class="columns">
+  <nav aria-label="Profiles">
+    <h2>Profiles</h2>
+    <ul id="profiles"></ul>
+    <button id="new-profile" type="button">New profile</button>
+  </nav>
+  <main>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-rules" aria-controls="panel">Rules</button>
+      <button type="button" role="tab" id="tab-log" aria-controls="panel">Log</button>
+      <button type="button" role="tab" id="tab-transfer" aria-controls="panel">Import / export</button>
+      <button type="button" role="tab" id="tab-privacy" aria-controls="panel">Privacy</button>
+    </div>
+    <p id="message" role="alert" hidden></p>
+    <section id="panel" role="tabpanel" tabindex="-1"></section>
+  </main>
+</div>
+</body>
+</html>
