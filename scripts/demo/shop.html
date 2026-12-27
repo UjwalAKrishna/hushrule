@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shop</title>
+<style>
+body{margin:0;padding:28px 26px;background:#fbfaf6;color:#22201a;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+h1{margin:0 0 4px;font-size:27px}
+p{margin:0;color:#6a6455}
+.box{margin-top:18px;padding:16px 18px;border:1px solid #ddd6c3;border-radius:12px;background:#fff}
+.box b{display:block;font-size:19px}
+.status{font:15px ui-monospace,Consolas,monospace;color:#6a6455}
+.good{border-color:#4f9a6b}.bad{border-color:#c4604a}
+.good .status{color:#2c7548}.bad .status{color:#a83e27}
+</style>
+</head>
+<body>
+<h1>Corner shop</h1>
+<p>The app you are working on</p>
+<div class="box" id="cart"><b>Loading cart</b><span class="status">GET /cart</span></div>
+<div class="box" id="stats"><b>Analytics</b><span class="status">GET /collect</span></div>
+<script>
+const show = (id, good, title, status) => {
+  const box = document.getElementById(id);
+  box.className = `box ${good ? "good" : "bad"}`;
+  box.querySelector("b").textContent = title;
+  box.querySelector(".status").textContent = status;
+};
+fetch("http://api.shop.test:18470/cart").then(async (r) => {
+  const cart = await r.json();
+  if (r.ok) show("cart", true, `${cart.items} items, ${cart.total}`, `GET /cart  ${r.status}`);
+  else show("cart", false, r.status === 401 ? "Please sign in" : "Cart is down, try again", `GET /cart  ${r.status}`);
+});
+fetch("http://stats.test:18470/collect").then(
+  () => show("stats", false, "Visit reported", "GET /collect  204"),
+  () => show("stats", true, "Nothing sent", "GET /collect  blocked"),
+);
+</script>
+</body>
+</html>
