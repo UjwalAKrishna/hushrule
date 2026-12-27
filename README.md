@@ -56,7 +56,7 @@ Export writes one JSON file with your profiles, including header values as typed
 | ModHeader | request and response headers, URL replacements, URL, resource type and initiator domain filters | cookie, set-cookie and CSP modifiers. Profiles with exclude, tab, window or time filters are imported switched off. |
 | Requestly | Headers, Redirect to a URL, Cancel, Delay, static Response rules; page domain and resource type filters | all other rule types, code responses, mock files. Rules with other filters are imported switched off. |
 
-The two importers follow the publicly documented field names and were tested with hand-written files, not with files exported from those products. If yours does not import cleanly, please open an issue with a redacted sample.
+The two importers were written from the field names we could find described in public and were tested with hand-written files, not with files exported from those products, so treat them as untested against real exports. If yours does not import cleanly, please open an issue with a redacted sample.
 
 ## What "cannot phone home" means
 
