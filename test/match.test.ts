@@ -6,7 +6,9 @@ import {
   ruleMatches,
   urlMatches,
 } from "../src/match.ts";
+import { filterToRegexSource as websiteCopy } from "../website/matcher.js";
 import { filter, regex, rule } from "./helpers.ts";
+import { FILTERS } from "./patterns.ts";
 
 const request = (url: string, extra = {}) => ({
   url,
@@ -106,4 +108,10 @@ test("redirect targets resolve captures and keep unmatched text", () => {
     { match: regex("a\\.test") },
   );
   assert.equal(redirectTarget(fixed, "https://a.test/x"), "https://b.test/");
+});
+
+test("the matcher on the website is the one in the extension", () => {
+  for (const pattern of FILTERS) {
+    assert.equal(websiteCopy(pattern), filterToRegexSource(pattern));
+  }
 });
