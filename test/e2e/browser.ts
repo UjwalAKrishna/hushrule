@@ -46,7 +46,7 @@ export async function launch(
   const context = await chromium.launchPersistentContext(
     join(folder, "profile"),
     {
-      channel: "chromium",
+      channel: process.env.CHANNEL ?? "chromium",
       headless: true,
       deviceScaleFactor: options.scale ?? 1,
       args: [
