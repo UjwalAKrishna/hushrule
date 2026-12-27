@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Staging",
+    "shortTitle": "S",
+    "version": 2,
+    "headers": [
+      { "enabled": true, "name": "Authorization", "value": "Bearer example" },
+      { "enabled": false, "name": "X-Debug", "value": "1" },
+      { "enabled": true, "name": "Cookie", "value": "" }
+    ],
+    "respHeaders": [
+      { "enabled": true, "name": "Access-Control-Allow-Origin", "value": "*" }
+    ],
+    "cookieHeaders": [{ "enabled": true, "name": "a", "value": "b" }],
+    "urlReplacements": [
+      {
+        "enabled": true,
+        "name": "https://cdn\\.example\\.com/",
+        "value": "http://localhost:8080/"
+      }
+    ],
+    "urlFilters": [
+      { "enabled": true, "urlRegex": ".*://staging\\.example\\.com/.*" },
+      { "enabled": false, "urlRegex": "unused" }
+    ],
+    "resourceFilters": [{ "enabled": true, "resourceType": ["xmlhttprequest"] }]
+  },
+  {
+    "title": "Tab bound",
+    "version": 2,
+    "headers": [{ "enabled": true, "name": "X-Tab", "value": "1" }],
+    "tabFilters": [{ "enabled": true, "tabId": 7 }]
+  }
+]
