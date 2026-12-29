@@ -1,0 +1,210 @@
+[
+  {
+    "objectType": "group",
+    "id": "Group_1",
+    "name": "Checkout",
+    "status": "Active"
+  },
+  {
+    "objectType": "rule",
+    "id": "Headers_1",
+    "name": "Auth headers",
+    "groupId": "Group_1",
+    "ruleType": "Headers",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "api.example.com",
+          "filters": [{ "pageDomains": ["shop.example.com"] }]
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "Authorization",
+              "type": "Add",
+              "value": "Bearer example"
+            }
+          ],
+          "Response": [
+            { "header": "X-Frame-Options", "type": "Remove", "value": "" }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Response_1",
+    "name": "Empty cart",
+    "groupId": "Group_1",
+    "ruleType": "Response",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": { "key": "Url", "operator": "Contains", "value": "/cart" },
+        "response": {
+          "type": "static",
+          "value": "{\"items\":[]}",
+          "statusCode": "200"
+        }
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Redirect_1",
+    "name": "Local bundle",
+    "groupId": "",
+    "ruleType": "Redirect",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": {
+          "key": "Url",
+          "operator": "Wildcard_Matches",
+          "value": "https://cdn.example.com/*"
+        },
+        "destination": "http://localhost:3000/$1",
+        "destinationType": "url"
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Redirect_2",
+    "name": "Mock file",
+    "groupId": "",
+    "ruleType": "Redirect",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": {
+          "key": "Url",
+          "operator": "Equals",
+          "value": "https://cdn.example.com/a.js"
+        },
+        "destination": "x",
+        "destinationType": "mock_or_file_picker"
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Cancel_1",
+    "name": "Block tracker",
+    "groupId": "",
+    "ruleType": "Cancel",
+    "status": "Inactive",
+    "pairs": [
+      {
+        "source": {
+          "key": "host",
+          "operator": "Equals",
+          "value": "t.example.com"
+        }
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Delay_1",
+    "name": "Slow search",
+    "groupId": "",
+    "ruleType": "Delay",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": {
+          "key": "Url",
+          "operator": "Matches",
+          "value": "/search\\?q=/"
+        },
+        "delay": "1500"
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Cancel_2",
+    "name": "Only POST",
+    "groupId": "",
+    "ruleType": "Cancel",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/submit",
+          "filters": [{ "requestMethod": ["POST"], "resourceType": ["JS"] }]
+        }
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Headers_2",
+    "name": "Old format",
+    "groupId": "",
+    "ruleType": "Headers",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "example.com"
+        },
+        "header": "X-Old",
+        "type": "Add",
+        "value": "1",
+        "target": "Request"
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Delay_2",
+    "name": "Number delay",
+    "groupId": "",
+    "ruleType": "Delay",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": { "key": "Url", "operator": "Contains", "value": "/n" },
+        "delay": 10
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Query_1",
+    "name": "Strip param",
+    "groupId": "",
+    "ruleType": "QueryParam",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": { "key": "Url", "operator": "Contains", "value": "a" },
+        "modifications": []
+      }
+    ]
+  },
+  {
+    "objectType": "rule",
+    "id": "Response_2",
+    "name": "Code response",
+    "groupId": "",
+    "ruleType": "Response",
+    "status": "Active",
+    "pairs": [
+      {
+        "source": { "key": "Url", "operator": "Contains", "value": "a" },
+        "response": { "type": "code", "value": "return 1" }
+      }
+    ]
+  }
+]

@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a problem with hushrule
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please fill in the sections below. For security issues, see SECURITY.md instead of opening an issue.
+  - type: input
+    id: version
+    attributes:
+      label: hushrule version
+      description: Shown on the browser's extensions page
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 140
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: Rule
+      description: Export the profile and paste the smallest rule that shows the problem. Remove tokens and private host names first.
+      render: json
